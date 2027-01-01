@@ -95,6 +95,8 @@ def find_best_replacement(
     neighbor_indices = cam_grid_index.radius_neighbors(
         [color], radius=search_radius, return_distance=False
     )[0]
+    if len(neighbor_indices) == 0:
+        return (-np.inf, color, perceptual_palette[color_index], color_index)
     true_neighbors = cam_grid[neighbor_indices]
     perceptual_neighbors = perceptual_grid[neighbor_indices]
     min_distances = pairwise_distances(perceptual_neighbors, remaining_colors).min(axis=1)
