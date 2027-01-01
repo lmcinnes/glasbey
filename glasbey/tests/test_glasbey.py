@@ -188,6 +188,22 @@ def test_extend_palette_colorblind_safe(palette_to_extend):
     )
 
 
+def test_find_best_replacement_empty_neighbors():
+    from sklearn.neighbors import NearestNeighbors
+    from glasbey._optimizers import find_best_replacement
+
+    cam_grid = np.array([[50.0, 0.0, 0.0], [60.0, 10.0, 10.0]])
+    index = NearestNeighbors().fit(cam_grid)
+    palette = np.array([[0.0, 0.0, 0.0], [60.0, 10.0, 10.0]])
+    best_dist, true_col, perc_col, idx = find_best_replacement(
+        0, palette, palette, cam_grid, cam_grid, index, search_radius=5.0
+    )
+    assert best_dist == -np.inf
+    assert np.array_equal(true_col, palette[0])
+    assert np.array_equal(perc_col, palette[0])
+    assert idx == 0
+
+
 @pytest.mark.parametrize("cvd_severity", [50.0, 100.0])
 def test_block_palette_colorblind(cvd_severity):
     # Under simulated colour vision deficiency, blocks must stay at least as far
